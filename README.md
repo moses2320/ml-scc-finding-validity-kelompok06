@@ -1,34 +1,70 @@
-# Tugas 13 — Kelompok 06
-Ramos Gabaliel Gultom dan Muhamad Fahrurozi — PT Teknologi Keamanan Siber.
+# UAS Pembelajaran Mesin — Kelompok 06
 
-## Reproduksi
-Python 3.12, CPU; instal requirements.txt, kemudian PyTorch CPU:
-```
+**Evaluasi Validitas Temuan SCC Menggunakan MLP Regularized, SHAP, dan LIME**  
+*(SCC Finding Validity Evaluation Using Regularized MLP, SHAP, and LIME)*
+
+* **Program Studi:** Informatika, Fakultas Teknologi Informasi, Universitas Nusa Mandiri
+* **Mata Kuliah:** Pembelajaran Mesin (KG.043.10.A) — Kelas 12.8A.12
+* **Dosen Pengampu:** Dr. Irwansyah Saputra, M.Kom.
+* **Mitra Studi Kasus:** PT Teknologi Keamanan Siber
+* **Anggota Kelompok 06:**
+  1. Ramos Gabaliel Gultom (NIM: 12250140)
+  2. Muhamad Fahrurozi (NIM: 12250135)
+
+---
+
+## Ringkasan Penelitian
+
+Penelitian ini mengevaluasi sejauh mana metadata Google Cloud Security Command Center (SCC) mampu mendukung keputusan validitas temuan (*threat validity*) pada Security Operations Center (SOC). Dataset terdiri atas **636 temuan** dan **7 prediktor** (2 numerik, 5 kategorikal) dengan partisi uji tetap sebanyak **128 temuan** (21 label positif).
+
+Sebanyak **15 konfigurasi model** dibandingkan pada ambang 0,50, meliputi model klasik, SMOTENC, XGBoost dengan Optuna, serta dua varian *multilayer perceptron* (MLP Baseline dan MLP Regularized).
+
+* **Model F1-makro tertinggi:** Decision Tree tanpa SMOTENC (`F1-makro = 0,5365`, `recall kelas 1 = 0,1905`, `13 FP / 17 FN`).
+* **MLP Regularized vs Baseline:** meningkatkan `F1-makro` dari `0,4553` menjadi `0,4943` (`+0,0389`), tetapi melewatkan 20 dari 21 temuan positif (`ROC-AUC = 0,3618`, `AP = 0,1799`).
+* **Audit XAI (SHAP & LIME):** menelaah 4 kasus salah klasifikasi (`SOC-2659CCF`, `SOC-21478CF`, `SOC-142E165`, `SOC-1C27E1E`). Paket dan kategori mendominasi kontribusi fitur, namun kesetiaan lokal LIME terbatas (`R² = 0,297–0,322`).
+* **Kesimpulan:** model belum layak untuk penutupan temuan otomatis; disarankan untuk evaluasi *shadow mode*, audit label, validasi temporal, dan penambahan konteks aset.
+
+---
+
+## Reproduksi Eksperimen
+
+Lingkungan pengujian: **Python 3.12 (CPU)**. Instal dependensi dari `requirements.txt`, kemudian instal PyTorch versi CPU:
+
+```bash
 python -m pip install -r requirements.txt
 python -m pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
 ```
-Buka notebook dan Run all pada runtime baru, atau jalankan python skrip_sumber/eksperimen_tugas12.py dari folder ini. Seluruh 7 sel awal kode dan sel QA akhir telah dieksekusi lokal. Notebook Colab yang diserahkan anggota telah diverifikasi dari output tersimpan (6 sel), sedangkan dua sel QA tambahan hanya diuji lokal. Instalasi versi sesuai menyelesaikan konflik scikit-learn 1.8 dengan artefak 1.6.1. Jika sesi sudah berjalan, restart runtime.
 
-## Bukti
-- results/: keluaran eksekusi ulang lokal (15 konfigurasi; latensi bergantung mesin).
-- hasil_rujukan_artikel/: snapshot tetap yang dirujuk artikel.
-- arsip_t12/: snapshot historis yang dipertahankan.
-- qa/: metrik lengkap dan log audit.
-- grafik_t13/: delapan grafik 350 DPI.
-- t10/ dan t11/: dataset, partisi, checkpoint dan artefak penjelasan.
-- skrip_sumber/audit_qa.py: inferensi independen NumPy dan pemeriksaan partisi/metrik.
-- skrip_sumber/audit_classic.py: pelatihan ulang 13 konfigurasi klasik.
+### Cara Menjalankan
+1. Buka notebook `Kode_Final_Tugas_13_Kelompok_06.ipynb` (atau `Kode_Final_UAS_Kelompok_06.ipynb`) pada runtime baru.
+2. Pilih **Run All**, atau jalankan skrip utama dari folder repositori:
+   ```bash
+   python kode_final_uas_kelompok_06.py
+   ```
+   *(Jika sesi Python sudah berjalan dan terjadi konflik versi `scikit-learn` dengan artefak `1.6.1`, lakukan restart runtime setelah instalasi.)*
 
-MLP Regularized yang dievaluasi menggunakan checkpoint T11; model regularisasi juga dilatih ulang sebagai bagian eksperimen. SHAP diperiksa aditivitas dan integritas, bukan dihitung ulang. Dua LIME dihitung ulang, dua dari arsip T11. Data mitra untuk evaluasi akademik; pastikan izin sebelum publikasi atau unggah eksternal. Similarity alternatif Plagiarism.Free: 0%; laporan tersedia, bukan Turnitin.
+---
 
-## Paket pengumpulan
-Notebook utama Kode_Final_Tugas_13_Kelompok_06.ipynb adalah salinan byte-identik notebook yang dijalankan anggota di Google Colab. Notebook QA lokal, yang memiliki dua sel tambahan, disimpan terpisah dengan sufiks QA_Lokal. Hasil klasifikasi yang tampil konsisten; latensi Colab berbeda dari latensi lokal pada artikel. Folder colab_actual berisi bukti dan ekspor Python asli dari anggota.
+## Struktur Repositori
 
-## Struktur pengumpulan
-- docs/: artikel Word/PDF dan laporan similarity.
-- referensi_tugas/: RIS, panduan dan evaluasi T12.
-- template_jurnal/: template SNATi dan template dosen.
-- skrip_sumber/: eksperimen, visualisasi dan audit.
-- tests/: pengujian integritas paket, jalankan python tests/test_package.py.
-- data/: indeks dataset asli; t10/ dan t11/ tetap pada path asli agar notebook dan skrip kompatibel.
-- qa/: notebook audit lokal dan log asli.
+```text
+ml-scc-finding-validity-kelompok06/
+├── Kode_Final_Tugas_13_Kelompok_06.ipynb   # Notebook eksperimen & audit final
+├── requirements.txt                        # Daftar pustaka Python
+├── SHA256_INPUT.txt                        # Checksum integritas dataset input
+├── SHA256_T13.txt                          # Checksum integritas artefak eksperimen
+└── README.md                               # Dokumentasi repositori (file ini)
+```
+
+*(Catatan: Untuk pengumpulan Komponen 5 UAS pada OneDrive, arsip `.zip` disarankan langsung berisi file proyek yang sudah diekstrak tanpa menyertakan `.zip` bersarang di dalamnya.)*
+
+---
+
+## Bukti Publikasi & Verifikasi UAS
+
+* **Jurnal Target (OJS SINTA):** *JUTI: Jurnal Ilmiah Teknologi Informasi*
+  * **ID Submission:** `2133`
+  * **URL Jurnal:** https://juti.if.its.ac.id/index.php/juti
+  * **Dashboard Submission:** https://juti.if.its.ac.id/index.php/juti/authorDashboard/submission/2133
+* **Repositori GitHub Publik:** https://github.com/moses2320/ml-scc-finding-validity-kelompok06 (branch `main`)
+* **Uji Plagiasi (Turnitin):** 3% Similarity Index (`Submission ID: 7234303637`)
